@@ -14,7 +14,7 @@ pipeline {
     }
 
     environment {
-        NOTIFY_EMAIL = 'your-email@example.com'      // CHANGE THIS
+        NOTIFY_EMAIL = 'talalhamid100@gmail.com'      // CHANGE THIS
         PYTHON_IMAGE = 'python:3.12-slim-bookworm'
         WEB_IMAGE    = "tasktrack-web:${BUILD_NUMBER}"
         TEST_IMAGE   = "tasktrack-tests:${BUILD_NUMBER}"
