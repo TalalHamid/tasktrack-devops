@@ -1,0 +1,50 @@
+name: tasktrack
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: tasktrack-db
+    restart: unless-stopped
+    command: ["--performance-schema=OFF"]
+    environment:
+      MYSQL_DATABASE: tasktrack
+      MYSQL_USER: tasktrack
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db-data:/var/lib/mysql
+    networks: [tasktrack-net]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  web:
+    image: ${WEB_IMAGE:-tasktrack-web:latest}
+    container_name: tasktrack-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: tasktrack
+      DB_USER: tasktrack
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+    ports:
+      - "5000:5000"
+    networks: [tasktrack-net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 5s
+      timeout: 6s
+      retries: 20
+
+networks:
+  tasktrack-net:
+    name: tasktrack-net
+
+volumes:
+  db-data:

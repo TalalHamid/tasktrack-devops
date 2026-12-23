@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskTrack</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f3f5f8; color: #1f2933; margin: 0; }
+    main { max-width: 640px; margin: 40px auto; padding: 24px; background: #fff; border-radius: 8px; }
+    form { margin: 0; }
+    .add { display: flex; gap: 8px; margin: 16px 0; }
+    .add input { flex: 1; padding: 10px; font-size: 16px; }
+    button { padding: 8px 14px; font-size: 14px; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #dde2e8; }
+    .title { flex: 1; overflow-wrap: anywhere; }
+    .done .title { text-decoration: line-through; color: #697586; }
+    .success { color: #17663a; }
+    .error { color: #b42318; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>TaskTrack</h1>
+  <p>Talal Hamid, FA23-BSE-108</p>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <p id="message" class="{{ category }}">{{ message }}</p>
+  {% endfor %}
+  <form class="add" action="{{ url_for('add_task') }}" method="post">
+    <input id="title" name="title" aria-label="Task title" placeholder="New task">
+    <button id="add-button" type="submit">Add task</button>
+  </form>
+  <ul id="tasks">
+    {% for task in tasks %}
+    <li class="task {{ 'done' if task.done else 'pending' }}">
+      <span class="title">{{ task.title }}</span>
+      <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="post">
+        <button class="toggle" type="submit">{{ 'Undo' if task.done else 'Done' }}</button>
+      </form>
+      <form action="{{ url_for('delete_task', task_id=task.id) }}" method="post">
+        <button class="delete" type="submit">Delete</button>
+      </form>
+    </li>
+    {% else %}
+    <li>No tasks yet.</li>
+    {% endfor %}
+  </ul>
+</main>
+</body>
+</html>
